@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZOS phone</title>
+<meta name="claude:search" content="A working smartphone simulator called ZOS. Unlock it, open apps from a Z-shaped ribbon home screen, install free apps and games from the Z Store, write notes, paint, make beats and use a Linux-style terminal. Warm coral dunes, cream ribbon and leaf-shaped icons. Also known as a web phone, web OS or fake phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#f26a3d;color:#2b0f1c;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0;min-height:44px;touch-action:manipulation}
+input,select,textarea{font-size:16px;border:0;background:var(--card);border-radius:18px 6px;padding:11px 14px;width:100%;min-height:44px}
+:focus-visible{outline:3px solid #1b7f86;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.big{font-family:Unbounded,system-ui,sans-serif;font-weight:600;line-height:1.1}
+a{color:inherit}
+
+/* stage */
+#stage{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(24px,6vw,96px);padding:24px;overflow:hidden}
+#back{position:absolute;inset:0;width:100%;height:100%}
+#side{position:relative;width:min(300px,36vw)}
+#side h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+#side p{margin:14px 0 22px;font-weight:500}
+#cases{display:flex;gap:10px;margin-top:8px}
+#cases button{width:44px;height:44px;border-radius:18px 7px;border:3px solid #fff1dc}
+#cases button[aria-pressed=true]{outline:3px solid #2b0f1c;outline-offset:2px}
+
+#body{--r1:74px;--r2:34px;position:relative;flex:none;width:414px;height:min(868px,calc(100dvh - 40px));min-height:640px;padding:12px;border-radius:var(--r1) var(--r2);background:linear-gradient(120deg,var(--c2),var(--c1) 30%,var(--c1) 70%,var(--c3));box-shadow:inset 0 0 0 2px var(--c2),inset 0 0 0 5px var(--c3),26px 30px 0 -6px #c9482499}
+#power{position:absolute;right:-7px;top:190px;width:8px;height:76px;min-height:0;border-radius:0 6px 6px 0;background:var(--c2)}
+#power::after{content:"";position:absolute;inset:-6px -18px -6px -6px}
+#os{--ink:#2b0f1c;--bg:#fff8ee;--card:#fbe7cf;--soft:#7a5560;--hot:#d8431f;--rib:#fff1dc;position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden;border-radius:calc(var(--r1) - 12px) calc(var(--r2) - 10px);background:var(--w1);color:var(--ink);user-select:none;-webkit-user-select:none}
+#os.dark{--ink:#fff1dc;--bg:#25101c;--card:#43202f;--soft:#d3aeb0;--hot:#ff8a5c;--rib:#341625;color-scheme:dark}
+#os.t0{--w1:#5b1a3a;--w2:#f0603c;--w3:#ffd08a;--d1:#e2543c;--d2:#b8344a;--d3:#7c2143;--d4:#451330}
+#os.t1{--w1:#0b4a5c;--w2:#39a6a3;--w3:#fff0b8;--d1:#2f918f;--d2:#1b7480;--d3:#0f5468;--d4:#08384a}
+#os.t2{--w1:#d9471f;--w2:#ffb52e;--w3:#fff6d6;--d1:#f59a23;--d2:#e8741d;--d3:#c04a1b;--d4:#7d2817}
+#os.t3{--w1:#141a3c;--w2:#51508f;--w3:#ffd9cf;--d1:#47487f;--d2:#34376b;--d3:#232752;--d4:#131737}
+#wall{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#dim{position:absolute;inset:0;background:#000;pointer-events:none;z-index:50}
+
+#status{position:absolute;inset:0 0 auto;height:46px;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 34px;font-weight:700;font-size:14px;color:#fff8ee;width:100%;min-height:46px}
+#status.app{color:var(--ink)}
+#status svg{height:14px;display:block}
+#status i{position:absolute;left:50%;top:14px;width:60px;height:17px;margin-left:-30px;border-radius:12px 5px;background:#160610}
+#nav{position:absolute;inset:auto 0 0;height:50px;z-index:20;display:flex;justify-content:center;gap:28px;color:#fff8ee}
+#nav.app{color:var(--ink);background:var(--bg)}
+#nav button{width:60px;height:50px;display:grid;place-items:center}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.layer{position:absolute;inset:0}
+
+/* lock */
+#lock{z-index:30;color:#fff8ee;width:100%;text-align:left;padding:76px 32px 40px;display:flex;flex-direction:column;touch-action:none}
+#lock .big{font-size:98px;font-weight:800;line-height:.9;letter-spacing:-.04em}
+#lock span{display:block}
+#lock .d{font-size:19px;font-weight:600;margin-top:18px}
+#lock .u{margin-top:auto;align-self:center;font-weight:600;background:#2b0f1ccc;padding:11px 24px;border-radius:22px 8px}
+
+/* home */
+#home{padding:52px 0 54px;touch-action:none}
+#z{position:relative;height:100%}
+#z>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#z polyline{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ic{display:flex;flex-direction:column;align-items:center;gap:3px;width:78px;font-size:13px;font-weight:600;line-height:1.15;text-align:center}
+#z .ic{position:absolute;transform:translate(-50%,-50%)}
+.tile{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:24px 9px;background:linear-gradient(140deg,color-mix(in srgb,var(--c),#fff 20%),var(--c) 55%);box-shadow:inset -2px -3px 0 color-mix(in srgb,var(--c),#000 25%);transition:transform .15s}
+.ic:active .tile{transform:scale(.9)}
+.tile svg{width:29px;height:29px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wid{position:absolute;color:#fff8ee;text-align:left;font-weight:600;line-height:1.3}
+#wclock{left:24px;top:25%;width:42%}
+#wclock .big{font-size:46px;font-weight:800;display:block;letter-spacing:-.03em;line-height:.95}
+#wtask{right:22px;bottom:23%;width:41%;text-align:right}
+#wtask .big{font-size:40px;font-weight:800;display:block}
+
+/* sheets */
+.sheet{background:var(--bg);z-index:10;padding:54px 20px 60px;overflow-y:auto;overscroll-behavior:contain}
+.sheet h2{font-size:25px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 0;justify-items:center;margin-top:18px}
+#quick{z-index:25;inset:0 0 auto;padding-bottom:24px;border-radius:0 0 34px 80px;max-height:100%;box-shadow:0 0 0 999px #0006}
+.pop{animation:pop .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes pop{from{transform:translateY(26px) scale(.95);opacity:0}}
+#toast{position:absolute;left:20px;right:20px;bottom:62px;z-index:45;background:#2b0f1c;color:#fff1dc;padding:13px 18px;border-radius:24px 9px;font-weight:600}
+
+/* app kit */
+#app{display:flex;flex-direction:column}
+#view{flex:1;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center}
+.row>.g{flex:1}
+.card{background:var(--card);border-radius:28px 10px;padding:16px}
+.btn{background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:20px 7px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.btn.hot{background:#c93a18;color:#fff}
+.btn.lite{background:var(--card);color:var(--ink)}
+.on{background:#17767d!important;color:#fff!important}
+.x{width:44px;flex:none;font-size:22px;color:var(--soft)}
+.soft{color:var(--soft);font-size:14px}
+.big{font-size:44px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 4px;border-radius:18px 6px;background:var(--card);font-weight:700;font-size:14px}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.pad button{background:var(--card);border-radius:26px 9px;min-height:58px;font-size:23px;font-weight:600}
+.pad button:active{filter:brightness(.88)}
+.pad .op{background:#17767d;color:#fff}.pad .eq{background:#c93a18;color:#fff}
+canvas{display:block;width:100%;border-radius:28px 10px;touch-action:none}
+.done{text-decoration:line-through;color:var(--soft)}
+.app{display:flex;gap:13px;align-items:center;padding:11px 0;text-decoration:none}
+.app b{display:block;line-height:1.25}
+.hero{position:relative;border-radius:40px 12px;background:#17767d;color:#fff;padding:22px;overflow:hidden;min-height:164px}
+.hero h3{font-size:23px;max-width:62%}.hero p{max-width:62%;font-size:14px;margin:8px 0 12px}
+.hero>.tile{position:absolute;right:-14px;top:22px;width:136px;height:136px;border-radius:60px 20px;transform:rotate(-8deg)}
+.hero>.tile svg{width:76px;height:76px}
+#term{background:#1d0c16;color:#ffd9a8;font:14px/1.5 ui-monospace,Menlo,monospace;border-radius:28px 10px;padding:16px;flex:1;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;min-height:200px}
+#steps{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#steps button{border-radius:12px 4px;background:var(--card);min-height:48px}
+#steps .now{box-shadow:inset 0 0 0 3px var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px}
+.cal button{border-radius:16px 5px;font-weight:600;position:relative}
+.cal .ev::after{content:"";position:absolute;bottom:5px;left:calc(50% - 3px);width:6px;height:6px;border-radius:3px;background:var(--hot)}
+.ph{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ph div{position:relative}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:28px 10px;display:block}
+.ph .x{position:absolute;right:4px;top:4px;background:#2b0f1c;color:#fff;border-radius:16px 6px}
+input[type=range]{padding:0;background:none;accent-color:#17767d}
+input[type=color]{padding:4px;width:52px;flex:none}
+
+@media(max-width:699px){
+ #stage{padding:0;display:block;height:100%}#side,#back,#power{display:none}
+ #body{width:100%;height:100dvh;min-height:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);border-radius:0;box-shadow:none;background:#2b0f1c}
+ #os{border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+ <svg id="back" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path d="M-80 60H1130L190 830H1290" fill="none" stroke="#e0552c" stroke-width="250" stroke-linejoin="round"/>
+  <path d="M-80-50H1130" stroke="#ff8a55" stroke-width="16"/>
+ </svg>
+ <section id="side">
+  <h1>ZOS phone</h1>
+  <p>Swipe up to unlock. Every app on the Z opens, and the Z Store has more to install, all free.</p>
+  <b>Case</b>
+  <div id="cases"></div>
+ </section>
+ <div id="body">
+  <button id="power" aria-label="Power button"></button>
+  <div id="os">
+   <svg id="wall" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x2="0" y2="1"><stop style="stop-color:var(--w1)"/><stop offset=".72" style="stop-color:var(--w2)"/></linearGradient></defs>
+    <path fill="url(#sky)" d="M0 0h390v844H0z"/>
+    <circle cx="282" cy="392" r="92" style="fill:var(--w3)"/>
+    <path style="fill:var(--d1)" d="M0 452C90 380 170 412 236 440S350 452 390 408V844H0z"/>
+    <path style="fill:var(--d2)" d="M0 520C120 560 190 440 390 520V844H0z"/>
+    <path style="fill:var(--d3)" d="M0 600C80 540 230 660 390 580V844H0z"/>
+    <path style="fill:var(--d4)" d="M0 730C140 640 220 760 390 680V844H0z"/>
+    <path style="stroke:var(--w3)" fill="none" stroke-width="2" opacity=".6" d="M0 520C120 560 190 440 390 520"/>
+   </svg>
+   <button id="status" aria-label="Quick settings"><span id="st"></span><i></i>
+    <svg viewBox="0 0 62 16" fill="currentColor" aria-hidden="true"><path d="M0 11h4v5H0zM6 7h4v9H6zM12 3h4v13h-4z"/><rect x="26" y="2" width="30" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M29 5h20v7H29zM58 6h3v5h-3z"/></svg></button>
+   <div id="home" class="layer"><div id="z">
+     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="13,12 87,12 13,88 87,88" stroke="#0003" stroke-width="102" transform="translate(1.4 1)"/><polyline points="13,12 87,12 13,88 87,88" style="stroke:var(--rib)" stroke-width="98"/></svg>
+     <div id="icons"></div>
+     <button class="wid" id="wclock"></button><button class="wid" id="wtask"></button>
+   </div></div>
+   <section id="drawer" class="layer sheet" hidden></section>
+   <section id="recent" class="layer sheet" hidden></section>
+   <section id="app" class="layer sheet" hidden><h2 id="apptitle"></h2><div id="view"></div></section>
+   <section id="quick" class="layer sheet" hidden></section>
+   <nav id="nav" aria-label="Phone navigation">
+    <button id="nr" aria-label="Recent apps"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="13" rx="3"/><path d="M8 3h10a3 3 0 0 1 3 3v10"/></svg></button>
+    <button id="nh" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M5 5h14L5 19h14"/></svg></button>
+    <button id="na" aria-label="All apps"><svg viewBox="0 0 24 24"><path d="M5 5h.1M12 5h.1M19 5h.1M5 12h.1M12 12h.1M19 12h.1M5 19h.1M12 19h.1M19 19h.1" stroke-width="4"/></svg></button>
+   </nav>
+   <button id="lock" class="layer"></button>
+   <div id="toast" role="status" hidden></div>
+   <div id="dim"></div>
+  </div>
+ </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const rnd=n=>Math.floor(Math.random()*n), two=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`;
+
+/* ---------- saved state ---------- */
+const fresh=()=>({theme:0,dark:false,h24:false,bright:100,sound:true,case:0,extra:[],recent:[],open:null,locked:true,
+ notes:[{id:1,t:'Welcome to ZOS\nThis note saves as you type.'}],
+ tasks:[{t:'Install a game from the Z Store',d:false},{t:'Pick a wallpaper',d:false}],
+ contacts:[],events:{},habits:[],pics:[],files:{'readme.txt':'ZOS shell. Type help to see the commands.'},
+ beat:[[0,4],[2,6],[0,1,2,3,4,5,6,7],[3,6]],best:{},timer:0,count:null});
+let S=fresh();
+try{S={...S,...JSON.parse(localStorage.zos||'{}')}}catch{}
+const save=()=>{try{localStorage.zos=JSON.stringify(S);return true}catch{return false}};
+
+/* ---------- sound ---------- */
+let ac;
+const tone=(f,t=.12,type='sine',v=.15)=>{ if(!S.sound)return;
+ try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start();o.stop(n+t)}catch{} };
+let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)};
+
+/* ---------- arithmetic, parsed by hand ---------- */
+const calc=str=>{ const k=str.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').match(/\d*\.?\d+(e[+-]?\d+)?|[-+*/%()^]/gi)||[];let i=0;
+ const atom=()=>{ if(k[i]==='-'){i++;return -pow()} if(k[i]==='('){i++;const v=sum();if(k[i++]!==')')throw 0;return v} const v=parseFloat(k[i++]);if(isNaN(v))throw 0;return v};
+ const post=()=>{let v=atom();while(k[i]==='%'){i++;v/=100}return v};
+ const pow=()=>{const v=post();if(k[i]==='^'){i++;return v**pow()}return v};
+ const mul=()=>{let v=pow();while(k[i]==='*'||k[i]==='/'){const o=k[i++],b=pow();v=o==='*'?v*b:v/b}return v};
+ const sum=()=>{let v=mul();while(k[i]==='+'||k[i]==='-'){const o=k[i++],b=mul();v=o==='+'?v+b:v-b}return v};
+ const v=sum();if(i<k.length||!isFinite(v))throw 0;return +v.toPrecision(12)};
+
+/* ---------- apps ---------- */
+const A={};
+const add=(id,name,c,g,desc,core,run)=>A[id]={id,name,c,g,desc,core,run};
+const tile=a=>`<span class="tile" style="--c:${a.c}"><svg viewBox="0 0 24 24" aria-hidden="true">${a.g}</svg></span>`;
+const icon=(a,st='')=>`<button class="ic" data-open="${a.id}" style="${st}">${tile(a)}${a.name}</button>`;
+const has=id=>A[id]&&(A[id].core||S.extra.includes(id));
+const each=(v,s,ev,f)=>v.querySelectorAll(s).forEach((e,i)=>e.addEventListener(ev,x=>f(e,i,x)));
+
+const POP=['WhatsApp','Spotify','Netflix','VLC','Firefox','Discord','Telegram','Instagram','TikTok','Minecraft','Roblox','Canva'];
+const LIN=['GIMP','Blender','Krita','Inkscape','LibreOffice','OBS Studio','Audacity','Kdenlive','SuperTuxKart','Godot'];
+add('store','Z Store','#d8431f','<path d="M4 8h16l-1 12H5zM8 8a4 4 0 0 1 8 0M9.500 12h5l-5 5h5"/>','Free apps for ZOS',1,v=>{
+ let tab=0,q='';
+ const url=n=>tab===1?'https://apps.microsoft.com/search?query='+encodeURIComponent(n):'https://flathub.org/apps/search?q='+encodeURIComponent(n);
+ const list=()=>{ const l=v.querySelector('#sl');
+  if(!tab){ const r=Object.values(A).filter(a=>!a.core&&(a.name+a.desc).toLowerCase().includes(q.toLowerCase()));
+   l.innerHTML=r.map(a=>`<div class="app">${tile(a)}<div class="g" style="flex:1"><b>${a.name}</b><span class="soft">${a.desc}</span></div><button class="btn ${has(a.id)?'lite':'hot'}" data-get="${a.id}">${has(a.id)?'Open':'Free'}</button>${has(a.id)?`<button class="x" data-del="${a.id}" aria-label="Remove ${a.name}">×</button>`:''}</div>`).join('')||'<p>No ZOS app by that name. Try the Microsoft or Linux tab.</p>';
+   each(l,'[data-get]','click',e=>{const id=e.dataset.get;if(has(id))return open(id);S.extra.push(id);save();tone(660);tone(880,.3);toast(A[id].name+' installed. Find it in All apps.');list()});
+   each(l,'[data-del]','click',e=>{const id=e.dataset.del;S.extra=S.extra.filter(x=>x!==id);S.recent=S.recent.filter(x=>x!==id);save();toast(A[id].name+' removed');list()});
+  } else { const src=tab===1?POP:LIN, r=src.filter(n=>n.toLowerCase().includes(q.toLowerCase())), where=tab===1?'Microsoft Store':'Flathub';
+   l.innerHTML=(q?`<a class="btn hot" style="width:100%;margin-bottom:8px" target="_blank" rel="noopener" href="${url(q)}">Search ${where} for “${esc(q)}”</a>`:'')+
+    r.map((n,i)=>`<a class="app" target="_blank" rel="noopener" href="${url(n)}"><span class="tile big" style="--c:${['#17767d','#d8431f','#8c2a52','#c47a12'][i%4]};color:#fff;font-size:21px">${n[0]}</span><span style="flex:1"><b>${n}</b><span class="soft">Find on ${where}</span></span></a>`).join('')+
+    `<p class="soft">${tab===1?'These open Microsoft’s own store and install on a Windows PC. Each app’s maker sets its price.':'Flathub is a big library of Linux apps. These open its website and install on a Linux computer.'}</p>`;
+  }};
+ const draw=()=>{ const f=A.ribbon;
+  v.innerHTML=`<div class="seg">${['ZOS apps','Microsoft','Linux'].map((t,i)=>`<button class="${i===tab?'on':''}">${t}</button>`).join('')}</div>
+  <input id="sq" type="search" aria-label="Search apps" placeholder="Search ${['free ZOS apps','all Microsoft Store apps','all Linux apps'][tab]}" value="${esc(q)}">
+  ${tab?'':`<div class="hero"><h3>${f.name}</h3><p>${f.desc}</p><button class="btn lite" id="feat">Play free</button>${tile(f)}</div>`}<div id="sl"></div>`;
+  each(v,'.seg button','click',(e,i)=>{tab=i;draw()});
+  v.querySelector('#sq').oninput=e=>{q=e.target.value.trim();list()};
+  if(!tab)v.querySelector('#feat').onclick=()=>{if(!has('ribbon'))S.extra.push('ribbon');save();open('ribbon')};
+  list()};
+ draw()});
+
+add('phone','Phone','#17767d','<path d="M6 3h4l1.500 5L9 10a12 12 0 0 0 5 5l2-2.500 5 1.500v4a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>','Keypad and contacts',1,v=>{
+ let n='';
+ const draw=()=>{v.innerHTML=`<div class="big" style="font-size:30px;min-height:42px;text-align:center;overflow-wrap:anywhere">${esc(n)||'&nbsp;'}</div>
+ <div class="pad" style="grid-template-columns:repeat(3,1fr)">${[...'123456789*0#'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>
+ <div class="row"><a class="btn on g" href="tel:${encodeURIComponent(n)}">Call</a><button class="btn lite" id="bk">Delete</button></div>
+ <p class="soft">Call hands the number to your real device, if it can make calls.</p>
+ <form class="row"><input id="cn" class="g" aria-label="Contact name" placeholder="Name for this number"><button class="btn">Save</button></form>
+ ${S.contacts.map((c,i)=>`<div class="row"><button class="g" style="text-align:left" data-c="${i}"><b>${esc(c.n)}</b> <span class="soft">${esc(c.p)}</span></button><button class="x" data-d="${i}" aria-label="Delete contact">×</button></div>`).join('')}`;
+ each(v,'[data-k]','click',e=>{n+=e.dataset.k;tone(500+'123456789*0#'.indexOf(e.dataset.k)*45);draw()});
+ v.querySelector('#bk').onclick=()=>{n=n.slice(0,-1);draw()};
+ v.querySelector('form').onsubmit=e=>{e.preventDefault();const t=v.querySelector('#cn').value.trim();if(!t||!n)return toast('Dial a number and give it a name');S.contacts.push({n:t,p:n});save();draw()};
+ each(v,'[data-c]','click',e=>{n=S.contacts[e.dataset.c].p;draw()});each(v,'[data-d]','click',e=>{S.contacts.splice(e.dataset.d,1);save();draw()})};draw()});
+
+add('web','Web','#c47a12','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>','Search and open websites',1,v=>{
+ v.innerHTML=`<input id="wq" aria-label="Search or address" placeholder="Search or type an address"><a class="btn hot" target="_blank" rel="noopener" href="https://duckduckgo.com/">Go</a><h3 style="margin-top:12px">Bookmarks</h3>
+ ${[['Wikipedia','wikipedia.org'],['YouTube','youtube.com'],['OpenStreetMap','openstreetmap.org'],['Internet Archive','archive.org'],['BBC News','bbc.com/news']].map(b=>`<a class="card" target="_blank" rel="noopener" href="https://${b[1]}" style="text-decoration:none"><b>${b[0]}</b> <span class="soft">${b[1]}</span></a>`).join('')}<p class="soft">Sites open in a new tab of your browser.</p>`;
+ const i=v.querySelector('#wq'),a=v.querySelector('a');
+ i.oninput=()=>{const t=i.value.trim();a.href=/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(t)?(/^https?:/i.test(t)?t:'https://'+t):'https://duckduckgo.com/?q='+encodeURIComponent(t)};
+ i.onkeydown=e=>{if(e.key==='Enter')a.click()}});
+
+const addPic=(src)=>{S.pics.unshift(src);if(save())return true;S.pics.shift();save();toast('Storage is full. Delete a photo first.');return false};
+add('photos','Photos','#8c2a52','<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="9.500" r="1.800"/><path d="M4 18l5-4 3 2 4-5 5 5"/>','Your pictures and paintings',1,v=>{
+ const draw=()=>{v.innerHTML=`<label class="btn hot" style="cursor:pointer">Add photos<input id="pf" type="file" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;min-height:0;height:1px;padding:0"></label>
+ ${S.pics.length?`<div class="ph">${S.pics.map((p,i)=>`<div><img alt="Picture ${i+1}" src="${esc(p)}"><button class="x" data-d="${i}" aria-label="Delete picture ${i+1}">×</button></div>`).join('')}</div>`:'<div class="card"><h3>No pictures yet</h3><p>Add photos from this device, or save a painting from Paint. They stay in this browser.</p></div>'}`;
+ v.querySelector('#pf').onchange=async e=>{for(const f of e.target.files){try{const b=await createImageBitmap(f),k=Math.min(1,700/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);if(!addPic(c.toDataURL('image/jpeg',.75)))break}catch{toast('That picture could not be opened')}}draw()};
+ each(v,'[data-d]','click',e=>{S.pics.splice(e.dataset.d,1);save();draw()})};draw()});
+
+add('notes','Notes','#e0862a','<path d="M5 3h10l4 4v14H5zM9 10h6M9 14h6M9 18h3"/>','Write things down',1,v=>{
+ const list=()=>{v.innerHTML=`<button class="btn hot" id="nn">New note</button>${S.notes.map(n=>`<div class="card row"><button class="g" style="text-align:left;overflow:hidden" data-n="${n.id}"><b>${esc(n.t.split('\n')[0]||'Empty note')}</b><br><span class="soft">${esc(n.t.split('\n').slice(1).join(' ').slice(0,70))}</span></button><button class="x" data-d="${n.id}" aria-label="Delete note">×</button></div>`).join('')||'<p>No notes.</p>'}`;
+  v.querySelector('#nn').onclick=()=>{const n={id:Date.now(),t:''};S.notes.unshift(n);save();edit(n)};
+  each(v,'[data-n]','click',e=>edit(S.notes.find(n=>n.id==e.dataset.n)));
+  each(v,'[data-d]','click',e=>{S.notes=S.notes.filter(n=>n.id!=e.dataset.d);save();list()})};
+ const edit=n=>{v.innerHTML=`<button class="btn lite" style="align-self:start">All notes</button><textarea id="nt" aria-label="Note" style="flex:1;min-height:240px;resize:none" placeholder="Start writing"></textarea>`;
+  const t=v.querySelector('textarea');t.value=n.t;t.oninput=()=>{n.t=t.value;save()};t.focus();v.querySelector('button').onclick=list};list()});
+
+add('linux','Linux','#3a1a2c','<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 9l3 3-3 3M12 15h5"/>','Linux-style command line',1,v=>{
+ v.innerHTML=`<div id="term" tabindex="0"></div><form class="row"><input id="tc" class="g" aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type help"><button class="btn hot">Run</button></form>`;
+ const o=v.querySelector('#term'),i=v.querySelector('#tc'),hist=[];let h=0;const say=t=>{o.textContent+=t+'\n';o.scrollTop=1e6};
+ const apps=()=>Object.keys(A).filter(has);
+ const C={help:()=>'Files   ls  cat  touch  rm  echo hi > file\nApps    apps  open <app>  zpkg install <app>\nSystem  zfetch  uname  date  whoami  uptime\nOther   calc 2*(3+4)  history  clear',
+ zfetch:()=>`▀▀▀▀▀▀█   guest@zos\n     █▀   system  ZOS 1.0\n   █▀     apps    ${apps().length}\n █▀       notes   ${S.notes.length}\n█▄▄▄▄▄▄   screen  ${$('#os').clientWidth}×${$('#os').clientHeight}`,
+ ls:()=>Object.keys(S.files).join('  ')||'(empty)',cat:a=>Object.hasOwn(S.files,a[0])?S.files[a[0]]:`cat: ${a[0]||''}: no such file`,
+ touch:a=>{if(!a[0])return'touch: missing file name';if(!Object.hasOwn(S.files,a[0]))S.files[a[0]]='';save();return''},rm:a=>{if(!Object.hasOwn(S.files,a[0]))return'rm: no such file';delete S.files[a[0]];save();return''},
+ echo:(a,r)=>{const m=r.match(/^(.*?)\s*(>>?)\s*(\S+)$/);if(!m)return r;S.files[m[3]]=(m[2]==='>>'&&Object.hasOwn(S.files,m[3])?S.files[m[3]]+'\n':'')+m[1];save();return''},
+ apps:()=>apps().join('  '),open:a=>{if(!has(a[0]))return'open: not installed. Try apps';setTimeout(()=>open(a[0]),0);return''},
+ zpkg:a=>{const x=a[1];if(a[0]!=='install'||!Object.hasOwn(A,x))return'usage: zpkg install <app>\navailable: '+Object.values(A).filter(q=>!q.core).map(q=>q.id).join(' ');if(!has(x)){S.extra.push(x);save()}return x+' is installed'},
+ uname:()=>'ZOS 1.0 web',date:()=>new Date().toString(),whoami:()=>'guest',uptime:()=>`up ${Math.floor(performance.now()/6e4)} min`,
+ calc:(a,r)=>{try{return calc(r)}catch{return'calc: cannot work that out'}},history:()=>hist.join('\n'),clear:()=>{o.textContent='';return''}};
+ say(C.zfetch()+'\n\nA Linux-style shell, simulated in the page.');
+ v.querySelector('form').onsubmit=e=>{e.preventDefault();const l=i.value.trim();i.value='';if(!l)return;hist.push(l);h=hist.length;say('$ '+l);const[c,...a]=l.split(/\s+/);const r=Object.hasOwn(C,c)?C[c](a,l.slice(c.length).trim()):c+': command not found';if(r!=='')say(r)};
+ i.onkeydown=e=>{if(e.key==='ArrowUp'&&h>0){i.value=hist[--h];e.preventDefault()}if(e.key==='ArrowDown'){h=Math.min(h+1,hist.length);i.value=hist[h]||''}}});
+
+add('beats','Beats','#b8344a','<path d="M4 14v-4M8 18V6M12 21V3M16 17V7M20 14v-4"/>','Eight-step beat maker',1,v=>{
+ const names=['Drum','Clap','Hat','Bell'];let on=0,st=0,bpm=110,t;
+ const hit=r=>[()=>tone(70,.25,'sine',.5),()=>tone(320,.1,'square',.12),()=>tone(5200,.04,'square',.05),()=>tone([523,659,784,988][st%4],.35,'triangle',.18)][r]();
+ v.innerHTML=`<div class="row"><button class="btn hot g" id="pl">Play</button><button class="btn lite" id="cl">Clear</button></div><label>Speed <span id="bv">110</span><input id="bp" type="range" min="60" max="180" value="110"></label><div id="steps">${names.map((n,r)=>`<b style="grid-column:1/-1;font-size:14px">${n}</b>`+[0,1,2,3,4,5,6,7].map(c=>`<button data-r="${r}" data-c="${c}" aria-label="${n} step ${c+1}"></button>`).join('')).join('')}</div>`;
+ const paint=()=>each2(e=>{const a=S.beat[e.dataset.r].includes(+e.dataset.c);e.classList.toggle('on',a);e.setAttribute('aria-pressed',a);e.classList.toggle('now',!!on&&+e.dataset.c===st)});
+ const each2=f=>v.querySelectorAll('#steps button').forEach(f);
+ each(v,'#steps button','click',e=>{const a=S.beat[e.dataset.r],c=+e.dataset.c,k=a.indexOf(c);k<0?(a.push(c),hit(+e.dataset.r)):a.splice(k,1);save();paint()});
+ const go=()=>{S.beat.forEach((a,r)=>a.includes(st)&&hit(r));paint();t=setTimeout(()=>{st=(st+1)%8;go()},30000/bpm)};
+ v.querySelector('#pl').onclick=e=>{on=!on;e.target.textContent=on?'Stop':'Play';clearTimeout(t);st=0;if(on){if(!S.sound)toast('Sound is off in quick settings');go()}else paint()};
+ v.querySelector('#cl').onclick=()=>{S.beat=[[],[],[],[]];save();paint()};v.querySelector('#bp').oninput=e=>{bpm=+e.target.value;v.querySelector('#bv').textContent=bpm};paint();return()=>clearTimeout(t)});
+
+add('calc','Calculator','#17767d','<rect x="4" y="3" width="16" height="18" rx="4"/><path d="M8 7.500h8M8 12h.1M12 12h.1M16 12h.1M8 16h.1M12 16h.1M16 16h.1"/>','Quick sums',1,v=>{
+ let s='',done=0;v.innerHTML=`<div style="margin-top:auto;text-align:right"><div class="soft" id="cp">&nbsp;</div><div class="big" id="cs" style="overflow-wrap:anywhere"></div></div><div class="pad">${['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','%','0','.','='].map(k=>`<button class="${'÷×−+'.includes(k)?'op':k==='='?'eq':''}">${k}</button>`).join('')}</div>`;
+ const show=()=>{const e=v.querySelector('#cs');e.textContent=s||'0';e.style.fontSize=s.length>9?'27px':''};
+ const key=k=>{if(k==='C')s='';else if(k==='<')s=s.slice(0,-1);else if(k==='='){if(!s)return;try{const r=String(calc(s)).replace('-','−');v.querySelector('#cp').textContent=s+' =';s=r;done=1}catch{toast('Check the sum and try again')}show();return}else{if(done&&/[\d.(]/.test(k))s='';s+=k}done=0;show()};
+ each(v,'.pad button','click',e=>key(e.textContent));show();
+ const kd=e=>{const m={'*':'×','/':'÷','-':'−',Enter:'=',Backspace:'<',Escape:'C'}[e.key]||e.key;if(/^[\d.()+%=×÷−<C]$/.test(m)){e.preventDefault();key(m)}};document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)});
+
+add('clock','Clock','#5b2a86','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>','World clock, stopwatch, timer',1,v=>{
+ let tab=0,sw=0,run=0,laps=[],t;const cities=[['London','Europe/London'],['New York','America/New_York'],['Dubai','Asia/Dubai'],['Dhaka','Asia/Dhaka'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney']];
+ const f=ms=>`${two(Math.floor(ms/6e4))}:${two(Math.floor(ms/1e3)%60)}`,now=()=>sw+(run?Date.now()-run:0);
+ const tick=()=>{if(tab===0)each(v,'[data-z]','x',()=>{}),v.querySelectorAll('[data-z]').forEach(e=>e.textContent=new Date().toLocaleTimeString([],{timeZone:e.dataset.z,hour:'numeric',minute:'2-digit',hour12:!S.h24}));
+  if(tab===1)v.querySelector('#sw').textContent=f(now())+'.'+Math.floor(now()/100)%10;if(tab===2)v.querySelector('#tm').textContent=f(Math.max(0,Math.ceil((S.timer-Date.now())/1e3)*1e3))};
+ const draw=()=>{v.innerHTML=`<div class="seg">${['World','Stopwatch','Timer'].map((n,i)=>`<button class="${i===tab?'on':''}">${n}</button>`).join('')}</div>`+[()=>cities.map(c=>`<div class="card row"><b class="g">${c[0]}</b><span class="big" style="font-size:20px" data-z="${c[1]}"></span></div>`).join(''),
+  ()=>`<div class="big" id="sw" style="text-align:center;margin:36px 0"></div><div class="row"><button class="btn hot g" id="go">${run?'Stop':'Start'}</button><button class="btn lite g" id="lp">${run?'Lap':'Reset'}</button></div>${laps.map((l,i)=>`<div class="card row"><b class="g">Lap ${laps.length-i}</b>${f(l)}</div>`).join('')}`,
+  ()=>`<div class="big" id="tm" style="text-align:center;margin:36px 0"></div><div class="pad" style="grid-template-columns:repeat(3,1fr)">${[1,3,5,10,20,30].map(m=>`<button data-m="${m}" style="font-size:16px">${m} min</button>`).join('')}</div><button class="btn lite" id="ts">Stop timer</button><p class="soft">Keeps going while you use other apps.</p>`][tab]();
+  each(v,'.seg button','click',(e,i)=>{tab=i;draw()});
+  if(tab===1){v.querySelector('#go').onclick=()=>{if(run){sw=now();run=0}else run=Date.now();draw()};v.querySelector('#lp').onclick=()=>{if(run)laps.unshift(now());else{sw=0;laps=[]}draw()}}
+  if(tab===2){each(v,'[data-m]','click',e=>{S.timer=Date.now()+e.dataset.m*6e4;save();tone(600);tick()});v.querySelector('#ts').onclick=()=>{S.timer=0;save();tick()}}tick()};
+ draw();t=setInterval(tick,100);return()=>clearInterval(t)});
+
+add('paint','Paint','#d8431f','<path d="M14 4l6 6-9 9H5v-6zM11 7l6 6"/>','Draw and save to Photos',1,v=>{
+ const cols=['#2b0f1c','#d8431f','#f7b32b','#17767d','#8c2a52','#ffffff'];let col=cols[1],w=8,undo=[],down=0;
+ v.innerHTML=`<canvas id="pc" width="700" height="860" style="background:#fff;flex:1;min-height:200px;object-fit:fill"></canvas><div class="row">${cols.map(c=>`<button data-c="${c}" aria-label="Colour ${c}" style="flex:1;background:${c};border-radius:16px 6px;border:2px solid var(--soft)"></button>`).join('')}<input id="cc" type="color" value="#5b2a86" aria-label="Custom colour"></div><input id="pw" type="range" min="2" max="50" value="8" aria-label="Brush size"><div class="row"><button class="btn lite g" id="un">Undo</button><button class="btn lite g" id="cl">Clear</button><button class="btn hot g" id="sv">Save</button></div>`;
+ const c=v.querySelector('canvas'),H=c.height=Math.round(700*c.clientHeight/c.clientWidth),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,700,H);x.lineCap=x.lineJoin='round';
+ const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*700/r.width,(e.clientY-r.top)*H/r.height]},keep=()=>{undo.push(x.getImageData(0,0,700,H));if(undo.length>12)undo.shift()};
+ c.onpointerdown=e=>{keep();down=1;c.setPointerCapture(e.pointerId);x.strokeStyle=col;x.lineWidth=w*2;x.beginPath();x.moveTo(...at(e));x.lineTo(...at(e));x.stroke()};c.onpointermove=e=>{if(down){x.lineTo(...at(e));x.stroke()}};c.onpointerup=c.onpointercancel=()=>down=0;
+ each(v,'[data-c]','click',e=>col=e.dataset.c);v.querySelector('#cc').oninput=e=>col=e.target.value;v.querySelector('#pw').oninput=e=>w=+e.target.value;
+ v.querySelector('#un').onclick=()=>undo.length&&x.putImageData(undo.pop(),0,0);v.querySelector('#cl').onclick=()=>{keep();x.fillStyle='#fff';x.fillRect(0,0,700,H)};v.querySelector('#sv').onclick=()=>addPic(c.toDataURL('image/jpeg',.8))&&toast('Saved to Photos')});
+
+add('settings','Settings','#6b4a55','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>','Make ZOS yours',1,v=>{
+ let ask=0;const draw=()=>{v.innerHTML=`<b>Wallpaper</b><div class="seg">${['Ember','Lagoon','Citrus','Dusk'].map((n,i)=>`<button data-t="${i}" class="${S.theme===i?'on':''}">${n}</button>`).join('')}</div>
+ ${[['dark','Dark mode'],['h24','24-hour clock'],['sound','Sound']].map(k=>`<div class="card row"><b class="g">${k[1]}</b><button class="btn ${S[k[0]]?'on':'lite'}" style="border:2px solid var(--soft)" data-k="${k[0]}" aria-pressed="${S[k[0]]}" aria-label="${k[1]}">${S[k[0]]?'On':'Off'}</button></div>`).join('')}
+ <label><b>Brightness</b><input id="br" type="range" min="35" max="100" value="${S.bright}"></label>
+ <div class="card"><b>About this phone</b><p class="soft">ZOS 1.0. ${Object.keys(A).filter(has).length} apps installed. Everything you make is kept in this browser only.</p></div>
+ <button class="btn ${ask?'hot':'lite'}" id="rs">${ask?'Tap again to erase everything':'Erase and start over'}</button>`;
+ each(v,'[data-t]','click',e=>{S.theme=+e.dataset.t;look();draw()});each(v,'[data-k]','click',e=>{S[e.dataset.k]=!S[e.dataset.k];look();draw()});v.querySelector('#br').oninput=e=>{S.bright=+e.target.value;look()};
+ v.querySelector('#rs').onclick=()=>{if(!ask){ask=1;return draw()}S=fresh();save();look();home();lock()}};draw()});
+
+add('calendar','Calendar','#c93a18','<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/>','Dates and plans',1,v=>{
+ let d=new Date(),sel=dkey(d);d.setDate(1);const draw=()=>{const y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate(),ev=S.events[sel]||[];
+ v.innerHTML=`<div class="row"><button class="btn lite" id="pv" aria-label="Previous month">‹</button><b class="g" style="text-align:center">${d.toLocaleDateString([],{month:'long',year:'numeric'})}</b><button class="btn lite" id="nx" aria-label="Next month">›</button></div><div class="cal">${['S','M','T','W','T','F','S'].map(x=>`<span class="soft">${x}</span>`).join('')}${'<span></span>'.repeat(d.getDay())}${Array.from({length:n},(_,i)=>{const k=dkey(new Date(y,m,i+1));return`<button data-k="${k}" class="${k===sel?'on ':''}${S.events[k]?.length?'ev':''}" style="${k===dkey(new Date())?'box-shadow:inset 0 0 0 2px var(--hot)':''}">${i+1}</button>`}).join('')}</div>
+ <form class="row"><input id="en" class="g" aria-label="New event" placeholder="Add a plan"><button class="btn hot">Add</button></form>${ev.map((e,i)=>`<div class="card row"><b class="g">${esc(e)}</b><button class="x" data-d="${i}" aria-label="Delete plan">×</button></div>`).join('')||'<p class="soft">Nothing planned on this day.</p>'}`;
+ v.querySelector('#pv').onclick=()=>{d.setMonth(m-1);draw()};v.querySelector('#nx').onclick=()=>{d.setMonth(m+1);draw()};each(v,'[data-k]','click',e=>{sel=e.dataset.k;draw()});
+ v.querySelector('form').onsubmit=e=>{e.preventDefault();const t=v.querySelector('#en').value.trim();if(t){(S.events[sel]??=[]).push(t);save();draw()}};each(v,'[data-d]','click',e=>{ev.splice(e.dataset.d,1);save();draw()})};draw()});
+
+add('tasks','Tasks','#17767d','<path d="M4 6l2 2 3-3M4 13l2 2 3-3M13 7h7M13 14h7M13 20h7"/>','Your to-do list',1,v=>{
+ const draw=()=>{v.innerHTML=`<form class="row"><input id="tn" class="g" aria-label="New task" placeholder="Add a task"><button class="btn hot">Add</button></form>${S.tasks.map((t,i)=>`<div class="card row"><button class="g ${t.d?'done':''}" style="text-align:left;font-weight:600" data-t="${i}" aria-pressed="${t.d}">${esc(t.t)}</button><button class="x" data-d="${i}" aria-label="Delete task">×</button></div>`).join('')||'<p>All clear.</p>'}<p class="soft">Tap a task to finish it.</p>`;
+ v.querySelector('form').onsubmit=e=>{e.preventDefault();const t=v.querySelector('#tn').value.trim();if(t){S.tasks.unshift({t,d:false});save();draw();v.querySelector('#tn').focus()}};each(v,'[data-t]','click',e=>{const t=S.tasks[e.dataset.t];t.d=!t.d;if(t.d)tone(780);save();draw()});each(v,'[data-d]','click',e=>{S.tasks.splice(e.dataset.d,1);save();draw()})};draw()});
+
+/* ---------- Z Store apps ---------- */
+const best=(k,n,low)=>{const b=S.best[k];if(b==null||(low?n<b:n>b)){S.best[k]=n;save()}return S.best[k]};
+add('ribbon','Ribbon','#e0862a','<path d="M4 18c0-6 8-2 8-7s7-5 7-1M4 18h.1"/><circle cx="19" cy="15" r="1.500"/>','Steer a growing ribbon through the dunes. Swipe or use arrow keys.',0,v=>{
+ const N=15;let s,dir,next,food,t,score,live=0;v.innerHTML=`<div class="row"><b class="g" id="sc"></b><button class="btn hot" id="go">Start</button></div><canvas width="600" height="600"></canvas><p class="soft">Swipe on the board to turn.</p>`;
+ const c=v.querySelector('canvas'),x=c.getContext('2d'),q=40;
+ const draw=()=>{x.fillStyle='#5b1a3a';x.fillRect(0,0,600,600);x.fillStyle='#6b2243';for(let i=0;i<N;i+=2)x.fillRect(i*q,0,q,600);x.fillStyle='#ffd08a';x.beginPath();x.arc(food[0]*q+20,food[1]*q+20,14,0,7);x.fill();x.strokeStyle='#ff7a4d';x.lineWidth=28;x.lineCap=x.lineJoin='round';x.beginPath();s.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*q+20,p[1]*q+20));x.stroke();x.fillStyle='#fff1dc';x.beginPath();x.arc(s[0][0]*q+20,s[0][1]*q+20,9,0,7);x.fill();v.querySelector('#sc').textContent=`Score ${score}, best ${S.best.ribbon||0}`};
+ const place=()=>{do food=[rnd(N),rnd(N)];while(s.some(p=>p[0]===food[0]&&p[1]===food[1]))};
+ const reset=()=>{s=[[7,7],[6,7],[5,7]];dir=next=[1,0];score=0;place();draw()};
+ const step=()=>{dir=next;const h=[s[0][0]+dir[0],s[0][1]+dir[1]];const eat=h[0]===food[0]&&h[1]===food[1];if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||s.slice(0,eat?undefined:-1).some(p=>p[0]===h[0]&&p[1]===h[1])){live=0;best('ribbon',score);tone(140,.4,'sawtooth');draw();v.querySelector('#go').textContent='Again';return toast('Tangled! Score '+score)}s.unshift(h);if(eat){score++;tone(700);place()}else s.pop();draw();t=setTimeout(step,Math.max(75,190-score*5))};
+ const turn=(a,b)=>{if(a!==-dir[0]||b!==-dir[1])next=[a,b]};
+ v.querySelector('#go').onclick=()=>{clearTimeout(t);reset();live=1;t=setTimeout(step,300)};let p;c.onpointerdown=e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!p)return;const a=e.clientX-p[0],b=e.clientY-p[1];if(Math.hypot(a,b)<22)return;Math.abs(a)>Math.abs(b)?turn(Math.sign(a),0):turn(0,Math.sign(b));p=[e.clientX,e.clientY]};c.onpointerup=()=>p=null;
+ const kd=e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){e.preventDefault();turn(...k)}};document.addEventListener('keydown',kd);reset();return()=>{clearTimeout(t);document.removeEventListener('keydown',kd)}});
+add('tower','Tower','#8c2a52','<path d="M4 20h16v-5H4zM6 15h12v-5H6zM9 10h8V5H9z"/>','Drop each slab in line and build as high as you can.',0,v=>{
+ let st,cur,live=0,raf,cam=0;v.innerHTML=`<div class="row"><b class="g" id="sc"></b><button class="btn hot" id="go">Start</button></div><canvas width="600" height="820" style="flex:1;min-height:260px"></canvas><p class="soft">Tap the tower to drop a slab.</p>`;const c=v.querySelector('canvas'),H=c.height=Math.round(600*c.clientHeight/c.clientWidth),x=c.getContext('2d'),cols=['#ffd08a','#ff9a62','#f0603c','#d14a5c','#39a6a3'];
+ const reset=()=>{st=[{x:170,w:260}];cur={x:0,w:260,d:5};cam=0};
+ const draw=()=>{x.fillStyle='#0b4a5c';x.fillRect(0,0,600,H);x.fillStyle='#fff0b8';x.beginPath();x.arc(450,170,70,0,7);x.fill();cam+=(Math.max(0,st.length-9)*46-cam)*.15;const bar=(b,i)=>{const y=H-60-i*46+cam;x.fillStyle=cols[i%5];x.fillRect(b.x,y,b.w,44);x.fillStyle='#0002';x.fillRect(b.x,y+34,b.w,10)};st.forEach(bar);if(live)bar(cur,st.length);v.querySelector('#sc').textContent=`Height ${st.length-1}, best ${S.best.tower||0}`};
+ let last=0;const loop=n=>{const k=Math.min(3,(n-last)/16.7||1);last=n;if(live){cur.x+=cur.d*k;if(cur.x<0||cur.x+cur.w>600){cur.x=Math.max(0,Math.min(600-cur.w,cur.x));cur.d*=-1}}draw();raf=requestAnimationFrame(loop)};
+ c.onpointerdown=()=>{if(!live)return;const p=st.at(-1),l=Math.max(p.x,cur.x),r=Math.min(p.x+p.w,cur.x+cur.w);if(r-l<4){live=0;best('tower',st.length-1);tone(130,.4,'sawtooth');v.querySelector('#go').textContent='Again';return toast('Down it goes! Height '+(st.length-1))}const near=Math.abs(p.x-cur.x)<7;st.push(near?{...p}:{x:l,w:r-l});tone(300+st.length*25);const w=st.at(-1).w;cur={x:st.length%2?0:600-w,w,d:(st.length%2?1:-1)*(5+st.length*.25)}};
+ v.querySelector('#go').onclick=()=>{reset();live=1};reset();raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf)});
+add('pairs','Pairs','#17767d','<rect x="3" y="6" width="9" height="13" rx="2.500"/><path d="M14 5l5 1.500a2 2 0 0 1 1.300 2.500L18 17"/>','Turn over cards and find every matching pair.',0,v=>{
+ let deck,up,ok,moves,t;const sy=['store','phone','web','photos','beats','clock','paint','calendar'];
+ const draw=()=>{v.innerHTML=`<div class="row"><b class="g">Moves ${moves}${S.best.pairs?`, best ${S.best.pairs}`:''}</b><button class="btn hot" id="go">Shuffle</button></div><div class="pad">${deck.map((d,i)=>{const s=up.includes(i)||ok.includes(i);return`<button data-i="${i}" aria-label="${s?A[d].name:'Hidden card '+(i+1)}" style="min-height:88px;display:grid;place-items:center;${s?'':'background:#17767d'}">${s?tile(A[d]):''}</button>`}).join('')}</div>`;v.querySelector('#go').onclick=deal;
+ each(v,'[data-i]','click',e=>{const i=+e.dataset.i;if(up.length>1||up.includes(i)||ok.includes(i))return;up.push(i);tone(440);if(up.length===2){moves++;if(deck[up[0]]===deck[up[1]]){ok.push(...up);up=[];tone(880,.25);if(ok.length===16){best('pairs',moves,1);toast(`All found in ${moves} moves`)}}else t=setTimeout(()=>{up=[];draw()},750)}draw()})};
+ const deal=()=>{clearTimeout(t);deck=[...sy,...sy];for(let i=15;i;i--){const j=rnd(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}up=[];ok=[];moves=0;draw()};deal();return()=>clearTimeout(t)});
+add('lanterns','Lanterns','#c47a12','<path d="M8 6h8l2 6-2 6H8l-2-6zM12 6V3M10 21h4"/>','A calm puzzle. Each tap flips a lantern and its neighbours; put them all out.',0,v=>{
+ let b,m;const flip=i=>[i,i-5,i+5,i%5?i-1:-1,i%5<4?i+1:-1].forEach(k=>{if(k>=0&&k<25)b[k]^=1});
+ const draw=()=>{v.innerHTML=`<div class="row"><b class="g">Taps ${m}</b><button class="btn hot" id="go">New puzzle</button></div><div class="pad" style="grid-template-columns:repeat(5,1fr)">${b.map((o,i)=>`<button data-i="${i}" aria-label="Lantern ${i+1}, ${o?'lit':'out'}" style="background:${o?'#ffc04d':'#43202f'}"></button>`).join('')}</div>`;v.querySelector('#go').onclick=deal;each(v,'[data-i]','click',(e,i)=>{if(!b.includes(1))return;flip(i);m++;tone(300+i*18,.2,'triangle');draw();if(!b.includes(1))toast(`All out in ${m} taps`)})};
+ const deal=()=>{b=Array(25).fill(0);m=0;do for(let i=0;i<7;i++)flip(rnd(25));while(!b.includes(1));draw()};deal()});
+add('blink','Blink','#d8431f','<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>','Test how fast you react.',0,v=>{
+ let s=0,t,at;v.innerHTML='<button id="bl" class="big" style="flex:1;border-radius:60px 20px;font-size:25px;padding:20px;color:#fff;min-height:300px"></button><p class="soft" id="bb"></p>';const b=v.querySelector('button'),set=(n,c,m)=>{s=n;b.style.background=c;b.textContent=m;v.querySelector('p').textContent=S.best.blink?`Best ${S.best.blink} ms`:''};
+ b.onpointerdown=()=>{if(s===0){set(1,'#8c2a52','Wait for orange');t=setTimeout(()=>{at=performance.now();set(2,'#d8431f','Tap now')},1000+rnd(3000))}else if(s===1){clearTimeout(t);set(0,'#6b4a55','Too soon. Tap to retry')}else{const ms=Math.round(performance.now()-at);best('blink',ms,1);set(0,'#17767d',ms+' ms. Tap to go again')}};b.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat)b.onpointerdown()};set(0,'#17767d','Tap to start');return()=>clearTimeout(t)});
+add('habits','Habits','#8c2a52','<path d="M12 21c-6-4-9-7-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-3 7-9 11z"/>','Tick off daily habits and keep a streak.',0,v=>{
+ const streak=h=>{const d=new Date();let n=0;if(!h.days.includes(dkey(d)))d.setDate(d.getDate()-1);while(h.days.includes(dkey(d))){n++;d.setDate(d.getDate()-1)}return n};
+ const draw=()=>{const k=dkey(new Date());v.innerHTML=`<form class="row"><input id="hn" class="g" aria-label="New habit" placeholder="Read, walk, drink water"><button class="btn hot">Add</button></form>${S.habits.map((h,i)=>`<div class="card row"><span class="g"><b>${esc(h.n)}</b><br><span class="soft">${streak(h)} day streak</span></span><button class="btn ${h.days.includes(k)?'on':''}" data-h="${i}">${h.days.includes(k)?'Done':'Do it'}</button><button class="x" data-d="${i}" aria-label="Delete habit">×</button></div>`).join('')||'<p>Add your first habit.</p>'}`;
+ v.querySelector('form').onsubmit=e=>{e.preventDefault();const n=v.querySelector('#hn').value.trim();if(n){S.habits.push({n,days:[]});save();draw()}};each(v,'[data-h]','click',e=>{const a=S.habits[e.dataset.h].days,j=a.indexOf(k);j<0?a.push(k):a.splice(j,1);save();draw()});each(v,'[data-d]','click',e=>{S.habits.splice(e.dataset.d,1);save();draw()})};draw()});
+add('convert','Convert','#e0862a','<path d="M4 8h14l-4-4M20 16H6l4 4"/>','Length, weight, volume and temperature.',0,v=>{
+ const U={Length:{Metres:1,Kilometres:1000,Centimetres:.01,Feet:.3048,Inches:.0254,Miles:1609.344},Weight:{Kilograms:1,Grams:.001,Pounds:.45359237,Ounces:.028349523125},Volume:{Litres:1,Millilitres:.001,'US cups':.2365882365,'US gallons':3.785411784},Temperature:{Celsius:0,Fahrenheit:0,Kelvin:0}};
+ v.innerHTML=`<select id="uk" aria-label="Kind">${Object.keys(U).map(k=>`<option>${k}</option>`).join('')}</select><input id="un" type="number" value="1" aria-label="Amount"><select id="ua" aria-label="From"></select><select id="ub" aria-label="To"></select><div class="card big" id="ur" style="font-size:28px;overflow-wrap:anywhere"></div>`;const g=i=>v.querySelector('#'+i);
+ const out=()=>{const k=g('uk').value,a=g('ua').value,b=g('ub').value,n=+g('un').value;let r;if(k==='Temperature'){const c=a==='Celsius'?n:a==='Kelvin'?n-273.15:(n-32)/1.8;r=b==='Celsius'?c:b==='Kelvin'?c+273.15:c*1.8+32}else r=n*U[k][a]/U[k][b];g('ur').textContent=+r.toPrecision(7)+' '+b.toLowerCase()};
+ const units=()=>{const o=Object.keys(U[g('uk').value]);g('ua').innerHTML=g('ub').innerHTML=o.map(x=>`<option>${x}</option>`).join('');g('ub').selectedIndex=1;out()};g('uk').onchange=units;['un','ua','ub'].forEach(i=>g(i).oninput=out);units()});
+add('split','Split','#17767d','<path d="M12 21v-8L5 6M12 13l7-7M5 11V6h5M14 6h5v5"/>','Share a bill and tip between friends.',0,v=>{
+ v.innerHTML=[['sb','Bill',60],['sp','Tip %',10],['sn','People',3]].map(x=>`<label><b>${x[1]}</b><input id="${x[0]}" type="number" min="0" value="${x[2]}"></label>`).join('')+'<div class="card"><b>Each pays</b><div class="big" id="so"></div><p class="soft" id="sx"></p></div>';const n=i=>Math.max(0,+v.querySelector('#'+i).value||0),f=()=>{const t=n('sb')*(1+n('sp')/100);v.querySelector('#so').textContent=(t/Math.max(1,Math.round(n('sn')))).toFixed(2);v.querySelector('#sx').textContent='Total with tip '+t.toFixed(2)};each(v,'input','input',f);f()});
+add('keymaker','Keymaker','#5b2a86','<circle cx="8" cy="15" r="4.500"/><path d="M11 12l9-9M16 7l3 3"/>','Make strong passwords. Nothing is saved or sent.',0,v=>{
+ v.innerHTML='<div class="card" id="ko" style="font:600 20px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;user-select:text"></div><label><b>Length <span id="kn">18</span></b><input id="kl" type="range" min="10" max="40" value="18"></label><div class="row"><button class="btn hot g" id="kg">New password</button><button class="btn lite g" id="kc">Copy</button></div>';const o=v.querySelector('#ko'),l=v.querySelector('#kl'),ch='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!#$%&*+-?@';
+ const f=()=>{v.querySelector('#kn').textContent=l.value;let s='';while(s.length<l.value){const b=crypto.getRandomValues(new Uint8Array(1))[0];if(b<256-256%ch.length)s+=ch[b%ch.length]}o.textContent=s};l.oninput=f;v.querySelector('#kg').onclick=f;v.querySelector('#kc').onclick=()=>navigator.clipboard.writeText(o.textContent).then(()=>toast('Copied'),()=>toast('Select the password to copy it'));f()});
+add('breathe','Breathe','#1f8c93','<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/>','Slow breathing in fours.',0,v=>{
+ v.innerHTML='<div style="flex:1;display:grid;place-items:center;min-height:320px"><div id="bo" class="big" style="width:260px;height:260px;border-radius:110px 40px;background:#17767d;color:#fff;display:grid;place-items:center;font-size:22px;transition:transform 4s ease-in-out"></div></div>';const b=v.querySelector('#bo');let i=0;const f=()=>{b.textContent=['Breathe in','Hold','Breathe out','Hold'][i];b.style.transform=`scale(${i<2?1.12:.62})`;i=(i+1)%4};b.style.transform='scale(.62)';const s=setTimeout(f,60),t=setInterval(f,4000);return()=>{clearTimeout(s);clearInterval(t)}});
+add('dice','Dice','#c93a18','<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.500 8.500h.1M15.500 8.500h.1M12 12h.1M8.500 15.500h.1M15.500 15.500h.1" stroke-width="3"/>','Roll one to six dice.',0,v=>{
+ let n=2,r=[3,5];const P=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];const draw=()=>{v.innerHTML=`<div class="seg">${[1,2,3,4,5,6].map(i=>`<button aria-label="${i} dice" class="${i===n?'on':''}">${i}</button>`).join('')}</div><div style="flex:1;display:flex;flex-wrap:wrap;gap:16px;align-content:center;justify-content:center;min-height:250px">${r.map(d=>`<div role="img" aria-label="${d}" style="width:94px;height:94px;border-radius:34px 12px;background:#c93a18;display:grid;grid-template-columns:repeat(3,1fr);padding:15px;gap:4px">${[0,1,2,3,4,5,6,7,8].map(k=>`<i style="border-radius:50%;background:${P[d-1].includes(k)?'#fff1dc':'none'}"></i>`).join('')}</div>`).join('')}</div><b style="text-align:center">Total ${r.reduce((a,b)=>a+b)}</b><button class="btn hot" id="go">Roll</button>`;each(v,'.seg button','click',(e,i)=>{n=i+1;roll()});v.querySelector('#go').onclick=roll};const roll=()=>{r=Array.from({length:n},()=>rnd(6)+1);tone(240,.08,'square');draw()};draw()});
+add('countdown','Countdown','#6b4a55','<path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 18M17 3c0 6-10 6-10 18"/>','Count the days to something good.',0,v=>{
+ v.innerHTML='<label><b>What for</b><input id="cw" placeholder="Birthday, trip, exam"></label><label><b>Date</b><input id="cd" type="date"></label><div class="card" style="text-align:center"><div class="big" id="co" style="font-size:72px"></div><b id="ct"></b></div>';const w=v.querySelector('#cw'),d=v.querySelector('#cd');w.value=S.count?.w||'';d.value=S.count?.d||'';
+ const f=()=>{S.count={w:w.value,d:d.value};save();if(!d.value){v.querySelector('#co').textContent='?';v.querySelector('#ct').textContent='Pick a date';return}const[y,m,a]=d.value.split('-'),n=new Date(),k=Math.round((new Date(y,m-1,a)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);v.querySelector('#co').textContent=Math.abs(k);v.querySelector('#ct').textContent=`day${Math.abs(k)===1?'':'s'} ${k<0?'since':'until'} ${w.value||'the day'}`};w.oninput=d.oninput=f;f()});
+
+/* ---------- system ---------- */
+let stop=null;
+const HOME=[['phone',14,12],['web',38,12],['photos',62,12],['notes',86,12],['store',68.5,31],['linux',50,50],['beats',31.5,69],['calc',14,88],['clock',38,88],['paint',62,88],['settings',86,88]];
+$('#icons').innerHTML=HOME.map(([i,x,y])=>icon(A[i],`left:${x}%;top:${y}%`)).join('');
+const CASES=[['Plum','#4a1530','#a04a68','#250816'],['Lagoon','#12646b','#56b3b0','#073a40'],['Sand','#e9c598','#fff0d6','#a87a4c'],['Graphite','#37343c','#8b8792','#19171d']];
+const look=()=>{const o=$('#os');o.className='t'+S.theme+(S.dark?' dark':'');$('#dim').style.opacity=(100-S.bright)/100;['1','2','3'].forEach((k,i)=>$('#body').style.setProperty('--c'+k,CASES[S.case][i+1]));
+ $('#cases').innerHTML=CASES.map((c,i)=>`<button aria-label="${c[0]}" aria-pressed="${i===S.case}" style="background:${c[1]}"></button>`).join('');each($('#cases'),'button','click',(e,i)=>{S.case=i;look()});save();tick()};
+const time=()=>{const d=new Date(),h=d.getHours();return(S.h24?two(h):h%12||12)+':'+two(d.getMinutes())};
+const put=(q,h)=>{const e=$(q);if(e.h!==h)e.innerHTML=e.h=h};
+const tick=()=>{const d=new Date(),n=S.tasks.filter(t=>!t.d).length,day=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});$('#st').textContent=time();
+ put('#wclock',`<span class="big">${time()}</span>${day.replace(', ',',<br>')}`);put('#wtask',`<span class="big">${n}</span>${n===1?'task':'tasks'} left`);
+ put('#lock',`<span class="big">${time().replace(':','<br>')}</span><span class="d">${day}</span><span class="u">Swipe up or tap to open</span>`);
+ if(S.timer&&Date.now()>=S.timer){S.timer=0;save();toast('Time is up');[0,300,600].forEach(t=>setTimeout(()=>tone(880,.25),t))}};
+const show=id=>{stop?.();stop=null;['drawer','recent','app','quick'].forEach(k=>$('#'+k).hidden=k!==id);$('#home').inert=!!id;const a=!!id;$('#status').classList.toggle('app',a);$('#nav').classList.toggle('app',a);if(id){const e=$('#'+id);e.scrollTop=0;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}};
+const home=()=>{S.open=null;save();$('#view').replaceChildren();show(null);tick()};
+function open(id){if(!has(id))return;show('app');S.open=id;S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,8);save();$('#apptitle').textContent=A[id].name;const v=document.createElement('div');v.id='view';$('#view').replaceWith(v);stop=A[id].run(v)||null}
+const drawer=()=>{show('drawer');S.open=null;const e=$('#drawer');e.innerHTML='<h2>All apps</h2><input id="dq" type="search" aria-label="Find an app" placeholder="Find an app"><div class="grid"></div>';const f=()=>{const q=e.querySelector('input').value.toLowerCase();e.querySelector('.grid').innerHTML=Object.values(A).filter(a=>has(a.id)&&a.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(a=>icon(a)).join('')};e.querySelector('input').oninput=f;f()};
+const recent=()=>{show('recent');S.open=null;const l=S.recent.filter(has);$('#recent').innerHTML='<h2>Recent apps</h2>'+(l.map(i=>`<button class="card row" style="width:100%;margin-bottom:10px;text-align:left" data-open="${i}">${tile(A[i])}<span><b>${A[i].name}</b><br><span class="soft">${A[i].desc}</span></span></button>`).join('')||'<p>Apps you open will show here.</p>')+(l.length?'<button class="btn" id="rc">Clear all</button>':'');const c=$('#rc');if(c)c.onclick=()=>{S.recent=[];save();recent()}};
+const quick=()=>{const q=$('#quick');if(!q.hidden)return hideQ();const draw=()=>{q.innerHTML=`<h2>${time()}</h2><div class="pad" style="grid-template-columns:repeat(2,1fr)">${[['dark','Dark mode'],['sound','Sound'],['h24','24-hour clock']].map(k=>`<button style="font-size:16px" data-k="${k[0]}" class="${S[k[0]]?'on':''}" aria-pressed="${S[k[0]]}">${k[1]}</button>`).join('')}<button style="font-size:16px" id="ql">Lock phone</button></div><label style="display:block;margin-top:14px"><b>Brightness</b><input id="qb" type="range" min="35" max="100" value="${S.bright}"></label><button class="btn" id="qc" style="width:100%">Close</button>`;
+ each(q,'[data-k]','click',e=>{S[e.dataset.k]=!S[e.dataset.k];look();draw()});$('#qb').oninput=e=>{S.bright=+e.target.value;look()};$('#ql').onclick=()=>{hideQ();lock()};$('#qc').onclick=hideQ};draw();q.hidden=false;$('#status').classList.add('app')};
+const hideQ=()=>{$('#quick').hidden=true;const a=['drawer','recent','app'].some(k=>!$('#'+k).hidden);$('#status').classList.toggle('app',a)};
+const lock=()=>{$('#quick').hidden=true;S.locked=true;save();$('#lock').hidden=false;tick();cover(true)};
+const cover=on=>['home','drawer','recent','app','nav','status'].forEach(k=>{$('#'+k).inert=on||(k==='home'&&['drawer','recent','app'].some(j=>!$('#'+j).hidden));if(k==='home'||k==='nav'||k==='status')$('#'+k).style.visibility=on?'hidden':''});
+const unlock=()=>{$('#lock').hidden=true;S.locked=false;save();cover(false);tone(520);tone(780,.2)};
+
+const swipe=(el,f)=>{let y;el.addEventListener('pointerdown',e=>y=e.clientY);addEventListener('pointerup',e=>{if(y!=null){const d=e.clientY-y;y=null;if(Math.abs(d)>50)f(d)}})};
+swipe($('#lock'),d=>d<0&&!$('#lock').hidden&&unlock());
+let swiped=0;swipe($('#home'),d=>{swiped=Date.now();d<0?drawer():quick()});
+$('#lock').onclick=()=>unlock();
+$('#os').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b&&Date.now()-swiped>250)open(b.dataset.open)});
+$('#wclock').onclick=()=>Date.now()-swiped>250&&open('calendar');$('#wtask').onclick=()=>Date.now()-swiped>250&&open('tasks');
+$('#status').onclick=quick;$('#nh').onclick=home;$('#na').onclick=drawer;$('#nr').onclick=recent;
+$('#power').onclick=()=>S.locked?unlock():lock();
+if(!CASES[S.case])S.case=0;look();
+if(S.open&&!S.locked)open(S.open);
+if(S.locked)lock();else $('#lock').hidden=true;
+setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
